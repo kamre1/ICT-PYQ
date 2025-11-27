@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMRS ICT Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .quiz-container {
+            padding: 25px;
+        }
+
+        .question-section {
+            margin-bottom: 25px;
+        }
+
+        .question-number {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e63946;
+            margin-left: 10px;
+        }
+
+        .options-container {
+            margin-bottom: 25px;
+        }
+
+        .option {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background-color: #d0ebff;
+            border-color: #339af0;
+        }
+
+        .option.correct {
+            background-color: #d3f9d8;
+            border-color: #2b8a3e;
+        }
+
+        .option.incorrect {
+            background-color: #ffe3e3;
+            border-color: #c92a2a;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .feedback.correct {
+            background-color: #d3f9d8;
+            border: 1px solid #2b8a3e;
+            color: #2b8a3e;
+        }
+
+        .feedback.incorrect {
+            background-color: #ffe3e3;
+            border: 1px solid #c92a2a;
+            color: #c92a2a;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-next {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-submit {
+            background-color: #2b8a3e;
+            color: white;
+            width: 100%;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .results-section {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .results-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .performance-message {
+            font-size: 18px;
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .excellent {
+            background-color: #d3f9d8;
+            color: #2b8a3e;
+        }
+
+        .good {
+            background-color: #fff3bf;
+            color: #e67700;
+        }
+
+        .average {
+            background-color: #ffe8cc;
+            color: #d9480f;
+        }
+
+        .poor {
+            background-color: #ffe3e3;
+            color: #c92a2a;
+        }
+
+        .btn-restart {
+            background-color: #667eea;
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .quiz-container {
+                padding: 15px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .btn {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>EMRS ICT Quiz</h1>
+            <p>Test your Computer and Information Technology knowledge</p>
+        </div>
+        
+        <div class="quiz-container" id="quiz-section">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+                <div class="progress-text" id="progress-text">Question 1 of 10</div>
+            </div>
+            
+            <div class="timer-container">
+                <span>Time Remaining:</span>
+                <div class="timer" id="timer">60s</div>
+            </div>
+            
+            <div class="question-section">
+                <div class="question-number" id="question-number">Question 1</div>
+                <div class="question-text" id="question-text"></div>
+            </div>
+            
+            <div class="options-container" id="options-container">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            
+            <div class="feedback" id="feedback">
+                <!-- Feedback will be displayed here -->
+            </div>
+            
+            <div class="navigation">
+                <button class="btn btn-prev" id="prev-btn" disabled>Previous</button>
+                <button class="btn btn-next" id="next-btn">Next</button>
+            </div>
+            
+            <button class="btn btn-submit" id="submit-btn" style="display: none;">Submit Quiz</button>
+        </div>
+        
+        <div class="results-section" id="results-section">
+            <h2>Quiz Completed!</h2>
+            <div class="score" id="score">0/10</div>
+            <div class="performance-message" id="performance-message"></div>
+            <button class="btn btn-restart" id="restart-btn">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions data
+        const quizData = [
+            {
+                id: 1,
+                question: "McAfee Plus is an example of:",
+                options: [
+                    "Open source software",
+                    "Programming Language",
+                    "Anti-virus",
+                    "Application software"
+                ],
+                correctAnswer: 2,
+                explanation: "McAfee Plus is an antivirus software that provides protection against malware, viruses, and other online threats."
+            },
+            {
+                id: 2,
+                question: "Which of the following software you preferred most to design an animated multimedia presentation on the topic 'Benefits of Renewable Energies'?",
+                options: [
+                    "Microsoft Excel",
+                    "Microsoft PowerPoint",
+                    "Microsoft Edge",
+                    "Microsoft Word"
+                ],
+                correctAnswer: 1,
+                explanation: "Microsoft PowerPoint is specifically designed for creating presentations with animations, multimedia elements, and visual effects."
+            },
+            {
+                id: 3,
+                question: "Which of the following cloud storage service owned by Microsoft?",
+                options: [
+                    "Floppy Drive",
+                    "Google Drive",
+                    "iCloud",
+                    "One Drive"
+                ],
+                correctAnswer: 3,
+                explanation: "OneDrive is Microsoft's cloud storage service that allows users to store files and access them from any device."
+            },
+            {
+                id: 4,
+                question: "Out of the following options, the most popular combination of shortcut keys to Copy Some selected text in most of the MS windows applications is:",
+                options: [
+                    "Ctrl + P",
+                    "Ctrl + X",
+                    "Ctrl + C",
+                    "Ctrl + O"
+                ],
+                correctAnswer: 2,
+                explanation: "Ctrl + C is the universal keyboard shortcut for copying selected text or items in Windows applications."
+            },
+            {
+                id: 5,
+                question: "The power backup device, UPS, stands for:",
+                options: [
+                    "Uninterruptible Power Supply",
+                    "Uninterruptible Power System",
+                    "Under-control Power System",
+                    "Under-controlled Power Supply"
+                ],
+                correctAnswer: 0,
+                explanation: "UPS stands for Uninterruptible Power Supply, which provides emergency power when the main power source fails."
+            },
+            {
+                id: 6,
+                question: "Which of the following is not a source of the virus entering your system?",
+                options: [
+                    "Pen drive",
+                    "Printouts",
+                    "Email attachment",
+                    "Hard Disk"
+                ],
+                correctAnswer: 1,
+                explanation: "Printouts are physical copies and cannot carry computer viruses. Viruses require digital media to spread."
+            },
+            {
+                id: 7,
+                question: "Which of the following does not come under cyber-crime under IT Act 2000?",
+                options: [
+                    "Misusing personal information over internet",
+                    "Using fake email messages to get personal information",
+                    "Stealing monitor from a store",
+                    "Distributing child pornography over internet"
+                ],
+                correctAnswer: 2,
+                explanation: "Stealing a physical monitor from a store is a traditional theft crime, not specifically a cyber crime under IT Act 2000."
+            },
+            {
+                id: 8,
+                question: "Which of the following groups of devices are only input devices?",
+                options: [
+                    "Keyboard, Printer, Light Pen",
+                    "Joystick, Microphone, Scanner",
+                    "Mouse, Monitor, Joystick",
+                    "Mouse, Microphone, Speaker"
+                ],
+                correctAnswer: 1,
+                explanation: "Joystick, Microphone, and Scanner are all input devices that send data to a computer."
+            },
+            {
+                id: 9,
+                question: "Which type of network we create when we connect two smartphones to transfer some photos through Bluetooth?",
+                options: [
+                    "PAN",
+                    "LAN",
+                    "MAN",
+                    "WAN"
+                ],
+                correctAnswer: 0,
+                explanation: "PAN (Personal Area Network) is created when devices like smartphones connect via Bluetooth for short-range communication."
+            },
+            {
+                id: 10,
+                question: "Which of the following is an example of an Operating System?",
+                options: [
+                    "Word",
+                    "Windows",
+                    "Bing",
+                    "Edge"
+                ],
+                correctAnswer: 1,
+                explanation: "Windows is an operating system, while Word, Bing, and Edge are application software."
+            }
+        ];
+
+        // DOM Elements
+        const quizSection = document.getElementById('quiz-section');
+        const resultsSection = document.getElementById('results-section');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const timer = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const performanceMessage = document.getElementById('performance-message');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Quiz state variables
+        let currentQuestion = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let score = 0;
+        let timerInterval;
+        let timeLeft = 60;
+
+        // Initialize the quiz
+        function initQuiz() {
+            showQuestion();
+            startTimer();
+        }
+
+        // Display current question
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            
+            // Update question number and text
+            questionNumber.textContent = `Question ${currentQuestion + 1}`;
+            questionText.textContent = question.question;
+            
+            // Update progress
+            const progressPercentage = ((currentQuestion + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create and append options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                    
+                    // If answer was already submitted, show correct/incorrect status
+                    if (userAnswers[currentQuestion] !== null) {
+                        const isCorrect = userAnswers[currentQuestion] === question.correctAnswer;
+                        if (isCorrect) {
+                            optionElement.classList.add('correct');
+                        } else {
+                            optionElement.classList.add('incorrect');
+                            // Also show the correct answer
+                            const correctOption = optionsContainer.children[question.correctAnswer];
+                            correctOption.classList.add('correct');
+                        }
+                    }
+                }
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Clear feedback
+            feedback.style.display = 'none';
+            feedback.className = 'feedback';
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+            
+            // Reset and start timer
+            resetTimer();
+            startTimer();
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            // Remove selected class from all options
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            options[optionIndex].classList.add('selected');
+            
+            // Store user's answer
+            userAnswers[currentQuestion] = optionIndex;
+            
+            // Check if answer is correct
+            const isCorrect = optionIndex === quizData[currentQuestion].correctAnswer;
+            
+            // Apply visual feedback
+            if (isCorrect) {
+                options[optionIndex].classList.add('correct');
+            } else {
+                options[optionIndex].classList.add('incorrect');
+                // Show correct answer
+                options[quizData[currentQuestion].correctAnswer].classList.add('correct');
+            }
+            
+            // Show feedback
+            feedback.textContent = isCorrect 
+                ? `Correct! ${quizData[currentQuestion].explanation}`
+                : `Incorrect. ${quizData[currentQuestion].explanation}`;
+                
+            feedback.className = isCorrect ? 'feedback correct' : 'feedback incorrect';
+            feedback.style.display = 'block';
+            
+            // Disable further selection
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Stop timer
+            clearInterval(timerInterval);
+        }
+
+        // Timer functions
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    // Auto move to next question if time runs out
+                    if (currentQuestion < quizData.length - 1) {
+                        nextQuestion();
+                    } else {
+                        submitQuiz();
+                    }
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            timer.textContent = `${timeLeft}s`;
+            
+            // Change color when time is running low
+            if (timeLeft <= 10) {
+                timer.style.color = '#e63946';
+            } else {
+                timer.style.color = '#495057';
+            }
+        }
+
+        // Navigation functions
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        // Submit quiz and show results
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            
+            // Calculate score
+            score = 0;
+            quizData.forEach((question, index) => {
+                if (userAnswers[index] === question.correctAnswer) {
+                    score++;
+                }
+            });
+            
+            // Display results
+            scoreElement.textContent = `${score}/${quizData.length}`;
+            
+            // Performance message
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            let performanceClass = '';
+            
+            if (percentage >= 90) {
+                message = 'Outstanding! You have excellent ICT knowledge.';
+                performanceClass = 'excellent';
+            } else if (percentage >= 70) {
+                message = 'Great job! You have good ICT knowledge.';
+                performanceClass = 'good';
+            } else if (percentage >= 50) {
+                message = 'Good effort! Keep learning to improve your ICT knowledge.';
+                performanceClass = 'average';
+            } else {
+                message = 'You need to work on your ICT knowledge. Keep practicing!';
+                performanceClass = 'poor';
+            }
+            
+            performanceMessage.textContent = message;
+            performanceMessage.className = `performance-message ${performanceClass}`;
+            
+            // Show results section, hide quiz section
+            quizSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            score = 0;
+            
+            // Show quiz section, hide results section
+            quizSection.style.display = 'block';
+            resultsSection.style.display = 'none';
+            
+            // Reset and start quiz
+            showQuestion();
+        }
+
+        // Event listeners
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        submitBtn.addEventListener('click', submitQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Initialize the quiz when page loads
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
